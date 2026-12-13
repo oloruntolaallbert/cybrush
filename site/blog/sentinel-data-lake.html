@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Microsoft Sentinel Data Lake: Why I Can’t Find It (and Why Your Auxiliary Logs Might Disappear) – Cybrush</title>
+<meta name="description" content="Microsoft Sentinel Data Lake preview isn’t showing up yet. Here’s what it means for auxiliary logs and multi-client environments.">
+<meta name="theme-color" content="#F1F4F3">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../fonts/atkinson-hyperlegible-next-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+<meta property="og:site_name" content="Cybrush">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Microsoft Sentinel Data Lake: Why I Can’t Find It (and Why Your Auxiliary Logs Might Disappear)">
+<meta property="og:description" content="Microsoft Sentinel Data Lake preview isn’t showing up yet. Here’s what it means for auxiliary logs and multi-client environments.">
+<!-- og:image is relative until the live domain is decided. Social sites need an absolute
+     https URL here (for example https://DOMAIN/og.png): change it at launch. -->
+<meta property="og:image" content="../og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Cybrush: practical notes on Microsoft Sentinel and Defender XDR, with KQL you can copy.">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the post</a>
+<header class="site-header">
+  <div class="wrap row">
+    <a class="brand rail" href="../index.html">Cybrush</a>
+    <nav class="main" aria-label="Main">
+      <ul class="nav">
+        <li><a href="./" aria-current="true">Posts</a></li>
+        <li><a href="../index.html#attack-range">Attack Range</a></li>
+        <li><a href="../index.html#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<article class="post">
+  <div class="wrap">
+    <header class="row post-head">
+      <p class="rail back"><a href="./"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>All posts</a></p>
+      <div class="main">
+        <h1>Microsoft Sentinel Data Lake: Why I Can’t Find It (and Why Your Auxiliary Logs Might Disappear)</h1>
+        <p class="meta byline">By Albert Timileyin. Published <time datetime="2025-07-23">23 July 2025</time>. A five-minute read.</p>
+        
+      </div>
+    </header>
+<section class="row post-section" aria-labelledby="still-refreshing-my-portal">
+  <h2 class="rail-h" id="still-refreshing-my-portal">Still refreshing my portal…</h2>
+  <div class="main prose">
+<p>Microsoft announced the <a href="https://www.microsoft.com/en-us/security/blog/2025/07/22/microsoft-sentinel-data-lake-unify-signals-cut-costs-and-power-agentic-ai/" target="_blank" rel="noopener">Sentinel Data Lake preview</a> yesterday. Like any eager security engineer, I immediately logged into our Defender portal to check it out.</p>
+<p>Nothing. No Data Lake option. Just me hitting refresh like it’s Black Friday.</p>
+<p>While I wait for access, let’s talk about what this means for those of us managing multiple client environments, especially since <strong>auxiliary logs might be going away</strong>.</p>
+  </div>
+</section>
+<section class="row post-section" aria-labelledby="what-microsoft-announced">
+  <h2 class="rail-h" id="what-microsoft-announced">What Microsoft announced</h2>
+  <div class="main prose">
+<p>According to their <a href="https://techcommunity.microsoft.com/blog/microsoft-security-blog/introducing-microsoft-sentinel-data-lake/4434280" target="_blank" rel="noopener">various</a> <a href="https://techcommunity.microsoft.com/blog/microsoft-security-blog/microsoft-sentinel-data-lake-pricing-preview/4433919" target="_blank" rel="noopener">announcements</a>:</p>
+<p><strong>The promising stuff:</strong></p>
+<ul>
+  <li>One place for all security data (finally!)</li>
+  <li>10-year retention without breaking the bank</li>
+  <li>Ask Copilot questions in plain English</li>
+  <li>Up to 40% cost savings (we’ll see…)</li>
+</ul>
+<p><strong>The worrying stuff:</strong></p>
+<ul>
+  <li>No mention of what happens to auxiliary logs</li>
+  <li>Vague migration timelines</li>
+  <li>Zero details on multi-tenant scenarios</li>
+</ul>
+  </div>
+</section>
+<section class="row post-section" aria-labelledby="lets-talk-about-auxiliary-logs">
+  <h2 class="rail-h" id="lets-talk-about-auxiliary-logs">Let’s talk about auxiliary logs</h2>
+  <div class="main prose">
+<p>If you’re managing Sentinel for multiple clients, you know auxiliary logs are a lifesaver:</p>
+<ul>
+  <li>Dirt cheap for compliance storage</li>
+  <li>2-year retention that doesn’t hurt</li>
+  <li>Still queryable when auditors come knocking</li>
+</ul>
+<p>But here’s what keeps me up at night: the Data Lake seems designed to replace our current tiering system. No auxiliary tier mentioned anywhere.</p>
+  </div>
+</section>
+<section class="row post-section" aria-labelledby="my-real-concerns">
+  <h2 class="rail-h" id="my-real-concerns">My real concerns</h2>
+  <div class="main prose">
+<h3>The cost question</h3>
+<p>Here’s a quick KQL to check your exposure:</p>
+<div class="code">
+  <div class="code__bar"><span>KQL</span></div>
+  <pre><code><span class="c">// How much are you saving with auxiliary logs?</span>
+Usage
+| where IsBillable == true
+| where DataType contains "Basic" or DataType contains "Archive"
+| summarize TotalGB = sum(Quantity) / 1024 by DataType
+| extend CurrentMonthlyCost = TotalGB * 0.025
+| extend IfAnalyticsCost = TotalGB * 0.30  <span class="c">// Ouch</span></code></pre>
+</div>
+<h3>The multi-client mess</h3>
+<p>I manage environments for multiple clients. Each has different:</p>
+<ul>
+  <li>Retention requirements</li>
+  <li>Compliance needs</li>
+  <li>Budget constraints</li>
+</ul>
+<p>How do I explain potential cost increases when Microsoft pulls auxiliary logs?</p>
+<h3>The migration mystery</h3>
+<ul>
+  <li>When will they force the switch?</li>
+  <li>What happens to my 2 years of auxiliary data?</li>
+  <li>Can I keep some clients on the old system?</li>
+</ul>
+  </div>
+</section>
+<section class="row post-section" aria-labelledby="what-im-doing-now">
+  <h2 class="rail-h" id="what-im-doing-now">What I’m doing now</h2>
+  <div class="main prose">
+<h3>Running the numbers</h3>
+<ul>
+  <li>Documenting every GB in auxiliary/basic tiers</li>
+  <li>Calculating worst-case scenarios</li>
+  <li>Preparing client communications</li>
+</ul>
+<h3>Testing alternatives</h3>
+<ul>
+  <li>Exploring data export options</li>
+  <li>Considering hybrid architectures</li>
+  <li>Building cost models</li>
+</ul>
+<h3>Waiting (im)patiently</h3>
+<ul>
+  <li>Checking the portal daily</li>
+  <li>Following the <a href="https://learn.microsoft.com/en-us/azure/sentinel/datalake/sentinel-lake-onboarding" target="_blank" rel="noopener">onboarding guide</a></li>
+  <li>Asking everyone if they have access yet</li>
+</ul>
+  </div>
+</section>
+<section class="row post-section" aria-labelledby="my-two-cents">
+  <h2 class="rail-h" id="my-two-cents">My two cents</h2>
+  <div class="main prose">
+<p>Look, the Data Lake could be amazing. Unified data, AI queries, long-term retention: sign me up. But Microsoft needs to understand that some of us built our entire pricing models around auxiliary logs.</p>
+<p>What we need:</p>
+<ul>
+  <li><strong>Clear timeline</strong> on auxiliary log deprecation</li>
+  <li><strong>Equivalent pricing tier</strong> in Data Lake</li>
+  <li><strong>Migration tools</strong> that actually work</li>
+  <li><strong>Multi-tenant support</strong> from day one</li>
+</ul>
+<p>Until then, I’m stuck explaining to clients why their costs might go up for the same data they’re storing today.</p>
+  </div>
+</section>
+<section class="row post-section" aria-labelledby="the-bottom-line">
+  <h2 class="rail-h" id="the-bottom-line">The bottom line</h2>
+  <div class="main prose">
+<p>The Sentinel Data Lake preview looks promising, but the devil’s in the details, and we don’t have those details yet. If you’re running Sentinel for multiple clients, start preparing now. Audit your auxiliary usage, model the costs, and pray Microsoft listens to our feedback.</p>
+<p>At least we’ll all be refreshing our portals together.</p>
+<div class="panel">
+  <p><em>Found the Data Lake option in your portal? Worried about auxiliary logs too? Let’s compare notes at <a href="mailto:hello@cy-brush.com">hello@cy-brush.com</a></em></p>
+</div>
+  </div>
+</section>
+  </div>
+</article>
+<div class="wrap post-end">
+  <section class="row" aria-labelledby="keep-reading">
+    <h2 class="rail-h" id="keep-reading">Keep reading</h2>
+    <div class="main">
+      <ul class="post-nav">
+        <li><a href="sentinel-multi-tier-strategy.html" rel="prev"><span class="post-nav__dir">Newer post, 1 August 2025</span><span class="post-nav__title">Microsoft Sentinel Multi-Tier Strategy: From Auxiliary Logs to Data Lake Mastery</span></a></li>
+        <li><a href="sentinel-attack-range.html" rel="next"><span class="post-nav__dir">Older post, 20 July 2025</span><span class="post-nav__title">Microsoft Sentinel Attack Range: An Implementation Guide</span></a></li>
+      </ul>
+      <div class="range-note">
+        <p>The Microsoft Sentinel Attack Range is free and open source. Use it to validate your detections against real attack techniques.</p>
+        <a class="btn" href="https://github.com/oloruntolaallbert/MS-Attack-Range" target="_blank" rel="noopener">View the Attack Range on GitHub <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
+      </div>
+    </div>
+  </section>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap row">
+    <div class="rail">
+      <a class="brand" href="../index.html">Cybrush</a>
+      <p>Making security accessible for everyone.</p>
+      <p>&copy; 2026 Cybrush.</p>
+    </div>
+    <nav class="main" aria-label="Footer">
+      <ul class="foot-links">
+        <li><a href="./">All posts</a></li>
+        <li><a href="https://github.com/oloruntolaallbert/MS-Attack-Range" target="_blank" rel="noopener">Attack Range on GitHub</a></li>
+        <li><a href="https://medium.com/@cybrush" target="_blank" rel="noopener">Medium</a></li>
+        <li><a href="https://www.linkedin.com/in/albert-oloruntola-335731170" target="_blank" rel="noopener">LinkedIn</a></li>
+        <li><a href="mailto:hello@cy-brush.com">hello@cy-brush.com</a></li>
+      </ul>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

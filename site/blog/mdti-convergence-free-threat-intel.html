@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MDTI Convergence Is Complete: Premium Threat Intelligence, Now Included – Cybrush</title>
+<meta name="description" content="MDTI convergence into Microsoft Sentinel and Defender XDR is complete. Premium threat intelligence is now included at no extra cost: here’s what changed, what’s being retired, and what to check in your tenants.">
+<meta name="theme-color" content="#F1F4F3">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../fonts/atkinson-hyperlegible-next-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+<meta property="og:site_name" content="Cybrush">
+<meta property="og:type" content="article">
+<meta property="og:title" content="MDTI Convergence Is Complete: Premium Threat Intelligence, Now Included">
+<meta property="og:description" content="MDTI convergence into Microsoft Sentinel and Defender XDR is complete. Premium threat intelligence is now included at no extra cost: here’s what changed, what’s being retired, and what to check in your tenants.">
+<!-- og:image is relative until the live domain is decided. Social sites need an absolute
+     https URL here (for example https://DOMAIN/og.png): change it at launch. -->
+<meta property="og:image" content="../og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Cybrush: practical notes on Microsoft Sentinel and Defender XDR, with KQL you can copy.">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the post</a>
+<header class="site-header">
+  <div class="wrap row">
+    <a class="brand rail" href="../index.html">Cybrush</a>
+    <nav class="main" aria-label="Main">
+      <ul class="nav">
+        <li><a href="./" aria-current="true">Posts</a></li>
+        <li><a href="../index.html#attack-range">Attack Range</a></li>
+        <li><a href="../index.html#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<article class="post">
+  <div class="wrap">
+    <header class="row post-head">
+      <p class="rail back"><a href="./"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>All posts</a></p>
+      <div class="main">
+        <h1>MDTI Convergence Is Complete: Premium Threat Intelligence, Now Included</h1>
+        <p class="meta byline">By Albert Oloruntola. Published <time datetime="2026-08">August 2026</time>. A five-minute read.</p>
+        
+      </div>
+    </header>
+<section class="row post-section" aria-labelledby="the-short-version">
+  <h2 class="rail-h" id="the-short-version">The short version</h2>
+  <div class="main prose">
+<p>The final phase of Microsoft Defender Threat Intelligence (MDTI) convergence went GA on <strong>August 1</strong>. Threat intelligence that used to sit behind a premium per-seat license is now included in the Defender portal for Defender XDR and Sentinel customers, at no extra cost.</p>
+<p>For those of us who’ve had to explain to clients why the premium MDTI price tag was hard to justify, this is a genuinely good day. Here’s what actually changed and what you should check in your tenants.</p>
+  </div>
+</section>
+<section class="row post-section" aria-labelledby="what-you-get-now">
+  <h2 class="rail-h" id="what-you-get-now">What you get now</h2>
+  <div class="main prose">
+<ul>
+  <li><strong>Threat Intelligence Insights on entity pages:</strong> IP, domain, and URL entity pages now include a TI Insights tab with reputation, WHOIS, DNS, certificates, sandbox analysis, and more. No more pivoting to a separate tool mid-investigation.</li>
+  <li><strong>Threat Analytics, upgraded:</strong> actor profiles, intel reports, OSINT, and MSTIC research now live under the Threat Analytics tab, with IoCs attached. Reports combine indicators, MITRE ATT&amp;CK mappings, targeted industries, and actor origins, with automatic correlation to your incidents.</li>
+  <li><strong>MDTI APIs included by default:</strong> no separate license required for Defender XDR and Sentinel users. If you skipped building TI enrichment automation because of licensing, that blocker is gone.</li>
+  <li><strong>Investigation linking:</strong> teams can link investigations directly to IoCs, which makes response documentation less of an afterthought.</li>
+</ul>
+  </div>
+</section>
+<section class="row post-section" aria-labelledby="the-sentinel-connector-change">
+  <h2 class="rail-h" id="the-sentinel-connector-change">The Sentinel connector change</h2>
+  <div class="main prose">
+<p>In Sentinel, the free <strong>Microsoft Threat Intelligence connector</strong> replaces the premium connector, consolidating the free and premium feeds into one setup. Microsoft says no migration or technical changes are needed: no code updates, no remapping, no tooling changes.</p>
+<p>“Free connector” doesn’t mean “free data”, though. Indicators ingested into your workspace still count as billable ingestion like everything else. If you’re switching on the consolidated feed across client tenants, keep an eye on the volume:</p>
+<div class="code">
+  <div class="code__bar"><span>KQL</span></div>
+  <pre><code><span class="c">// What is threat intel ingestion costing you?</span>
+Usage
+| where TimeGenerated &gt; ago(30d)
+| where DataType == "ThreatIntelligenceIndicator"
+| summarize IngestedGB = sum(Quantity) / 1024</code></pre>
+</div>
+  </div>
+</section>
+<section class="row post-section" aria-labelledby="whats-being-retired">
+  <h2 class="rail-h" id="whats-being-retired">What’s being retired</h2>
+  <div class="main prose">
+<p>The standalone MDTI experience is going away. Starting August 1, the dedicated Intel Profiles, Intel Explorer, and Intel Projects pages are retired, and everything is centralized under the <strong>Threat Analytics</strong> tab in the Defender portal.</p>
+<p>If your analysts have bookmarks, runbooks, or training material pointing at the standalone pages, update them now. The capabilities aren’t disappearing; they’re moving. But “the page you documented no longer exists” is a bad way for an analyst to start an incident.</p>
+  </div>
+</section>
+<section class="row post-section" aria-labelledby="what-this-means-for-multi-client-environments">
+  <h2 class="rail-h" id="what-this-means-for-multi-client-environments">What this means for multi-client environments</h2>
+  <div class="main prose">
+<p>If you manage Sentinel or Defender for multiple clients, the practical wins are:</p>
+<ul>
+  <li><strong>One less licensing conversation:</strong> you no longer have to scope premium MDTI seats per analyst per client.</li>
+  <li><strong>Consistent TI across tenants:</strong> every tenant gets the same enrichment, not just the ones that paid for it.</li>
+  <li><strong>API-driven enrichment for everyone:</strong> automation you built for one client can now roll out to all of them.</li>
+</ul>
+  </div>
+</section>
+<section class="row post-section" aria-labelledby="the-checklist">
+  <h2 class="rail-h" id="the-checklist">The checklist</h2>
+  <div class="main prose">
+<ol>
+  <li><strong>Check your Sentinel data connectors:</strong> confirm the Microsoft Threat Intelligence connector is enabled and the old premium connector setup is cleaned up.</li>
+  <li><strong>Review TI ingestion volume:</strong> run the Usage query above per tenant so the “free” upgrade doesn’t surprise anyone’s bill.</li>
+  <li><strong>Update analyst documentation:</strong> replace links to standalone MDTI pages with Threat Analytics.</li>
+  <li><strong>Revisit shelved enrichment ideas:</strong> anything you didn’t build because of MDTI licensing is now worth a second look.</li>
+</ol>
+  </div>
+</section>
+<section class="row post-section" aria-labelledby="my-two-cents">
+  <h2 class="rail-h" id="my-two-cents">My two cents</h2>
+  <div class="main prose">
+<p>Consolidation announcements usually mean “we renamed three things and broke your bookmarks”. This one actually removes a paywall from capabilities that should have been baseline all along. Real-time threat intelligence in the portal where analysts already work, without a licensing matrix: that’s the version of “unified SecOps” worth having.</p>
+<p>The caveat is the usual one: watch your ingestion, verify the connector behaves in each tenant, and don’t assume “no migration needed” means “nothing to check”.</p>
+<div class="panel">
+  <p><strong>Contributions welcome.</strong> If you’ve got additional insights or corrections, feel free to reach out on <a href="https://www.linkedin.com/in/albert-oloruntola-335731170" target="_blank" rel="noopener">LinkedIn</a> or <a href="https://github.com/oloruntolaallbert" target="_blank" rel="noopener">GitHub</a>.</p>
+</div>
+  </div>
+</section>
+<section class="row post-section" aria-labelledby="references">
+  <h2 class="rail-h" id="references">References</h2>
+  <div class="main prose">
+<ul>
+  <li><a href="https://learn.microsoft.com/en-us/defender/threat-intelligence/what-is-microsoft-defender-threat-intelligence-defender-ti" target="_blank" rel="noopener">What is Microsoft Defender Threat Intelligence?</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/defender-xdr/threat-analytics" target="_blank" rel="noopener">Threat analytics in Microsoft Defender XDR</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/azure/sentinel/understand-threat-intelligence" target="_blank" rel="noopener">Threat intelligence in Microsoft Sentinel</a></li>
+</ul>
+  </div>
+</section>
+  </div>
+</article>
+<div class="wrap post-end">
+  <section class="row" aria-labelledby="keep-reading">
+    <h2 class="rail-h" id="keep-reading">Keep reading</h2>
+    <div class="main">
+      <ul class="post-nav">
+        <li><a href="defender-xdr-entra-signin-tables.html" rel="prev"><span class="post-nav__dir">Newer post, August 2026</span><span class="post-nav__title">AADSignIn<wbr>EventsBeta Is Going Away: Update Your Hunting Queries Before October 19, 2026</span></a></li>
+        <li><a href="sentinel-rule-limits-workaround.html" rel="next"><span class="post-nav__dir">Older post, January 2026</span><span class="post-nav__title">Hit the Sentinel Analytics Rule Limit? Here Are Your Options</span></a></li>
+      </ul>
+      <div class="range-note">
+        <p>The Microsoft Sentinel Attack Range is free and open source. Use it to validate your detections against real attack techniques.</p>
+        <a class="btn" href="https://github.com/oloruntolaallbert/MS-Attack-Range" target="_blank" rel="noopener">View the Attack Range on GitHub <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
+      </div>
+    </div>
+  </section>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap row">
+    <div class="rail">
+      <a class="brand" href="../index.html">Cybrush</a>
+      <p>Making security accessible for everyone.</p>
+      <p>&copy; 2026 Cybrush.</p>
+    </div>
+    <nav class="main" aria-label="Footer">
+      <ul class="foot-links">
+        <li><a href="./">All posts</a></li>
+        <li><a href="https://github.com/oloruntolaallbert/MS-Attack-Range" target="_blank" rel="noopener">Attack Range on GitHub</a></li>
+        <li><a href="https://medium.com/@cybrush" target="_blank" rel="noopener">Medium</a></li>
+        <li><a href="https://www.linkedin.com/in/albert-oloruntola-335731170" target="_blank" rel="noopener">LinkedIn</a></li>
+        <li><a href="mailto:hello@cy-brush.com">hello@cy-brush.com</a></li>
+      </ul>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

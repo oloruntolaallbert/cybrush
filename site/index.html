@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cybrush: practical notes on Microsoft Sentinel and Defender XDR</title>
+<meta name="description" content="Dated, practical guides to Microsoft Sentinel, Defender XDR, Entra and Defender Threat Intelligence, with KQL you can copy, and a free, open-source attack range for testing detections.">
+<meta name="theme-color" content="#F1F4F3">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/atkinson-hyperlegible-next-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/site.js" defer></script>
+<meta property="og:site_name" content="Cybrush">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Cybrush: practical notes on Microsoft Sentinel and Defender XDR">
+<meta property="og:description" content="Dated, practical guides to Microsoft Sentinel, Defender XDR, Entra and Defender Threat Intelligence, with KQL you can copy, and a free, open-source attack range for testing detections.">
+<!-- og:image is relative until the live domain is decided. Social sites need an absolute
+     https URL here (for example https://DOMAIN/og.png): change it at launch. -->
+<meta property="og:image" content="og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Cybrush: practical notes on Microsoft Sentinel and Defender XDR, with KQL you can copy.">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap row">
+    <a class="brand rail" href="index.html" aria-current="page">Cybrush</a>
+    <nav class="main" aria-label="Main">
+      <ul class="nav">
+        <li><a href="blog/">Posts</a></li>
+        <li><a href="index.html#attack-range">Attack Range</a></li>
+        <li><a href="index.html#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<div class="wrap">
+  <section class="row intro">
+    <div class="main">
+      <h1>Practical notes on Microsoft Sentinel and Defender XDR.</h1>
+      <p>Dated guides to the Microsoft changes that reach your detections, with KQL you can copy, and a free, open-source attack range for testing them.</p>
+    </div>
+  </section>
+
+  <section class="row section" aria-labelledby="newest">
+    <h2 class="rail-h" id="newest">Newest post</h2>
+    <article class="main lead-post">
+      <p class="meta"><time datetime="2026-08">August 2026</time>. A four-minute read.</p>
+      <h3 class="lead-title"><a href="blog/defender-xdr-entra-signin-tables.html">AADSignIn<wbr>EventsBeta Is Going Away: Update Your Hunting Queries Before October 19, 2026</a></h3>
+      <p>Defender XDR’s legacy AAD sign-in tables are being replaced by <code>EntraIdSignInEvents</code> and <code>EntraIdSpnSignInEvents</code>. Portal content migrates automatically; your repos and scripts don’t.</p>
+      <p class="asof"><span class="asof__mark"><span class="asof__slashes" aria-hidden="true">//</span>As of December 2026:</span> the 19 October 2026 deprecation date has passed. The post’s checklist still applies to any repo, script or notebook that names the old tables.</p>
+      <a class="go" href="blog/defender-xdr-entra-signin-tables.html">Read the post <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
+    </article>
+  </section>
+
+  <section class="row section" aria-labelledby="more-posts">
+    <h2 class="rail-h" id="more-posts">More posts</h2>
+    <div class="main">
+      <ol class="post-list">
+        <li>
+          <p class="meta"><time datetime="2026-08">August 2026</time></p>
+          <h3><a href="blog/mdti-convergence-free-threat-intel.html">MDTI Convergence Is Complete: Premium Threat Intelligence, Now Included</a></h3>
+          <p>The final phase of MDTI convergence is GA. Premium threat intelligence is now included with Defender XDR and Sentinel at no extra cost.</p>
+        </li>
+        <li>
+          <p class="meta"><time datetime="2026-01">January 2026</time></p>
+          <h3><a href="blog/sentinel-rule-limits-workaround.html">Hit the Sentinel Analytics Rule Limit? Here Are Your Options</a></h3>
+          <p>Hit the 512 Sentinel analytics rule limit? If you’re in the unified Defender portal, custom detections offer a practical workaround without paying for a dedicated cluster.</p>
+        </li>
+        <li>
+          <p class="meta"><time datetime="2025-08-01">1 August 2025</time></p>
+          <h3><a href="blog/sentinel-multi-tier-strategy.html">Microsoft Sentinel Multi-Tier Strategy: From Auxiliary Logs to Data Lake Mastery</a></h3>
+          <p>A guide to Microsoft Sentinel’s data tiers (Analytics, Data Lake, Auxiliary and Basic), with cost strategies and implementation steps.</p>
+        </li>
+        <li>
+          <p class="meta"><time datetime="2025-07-23">23 July 2025</time></p>
+          <h3><a href="blog/sentinel-data-lake.html">Microsoft Sentinel Data Lake: Why I Can’t Find It (and Why Your Auxiliary Logs Might Disappear)</a></h3>
+          <p>The Sentinel Data Lake preview isn’t showing up in every portal yet. Here’s what the announcement means for auxiliary logs and multi-client environments.</p>
+        </li>
+        <li>
+          <p class="meta"><time datetime="2025-07-20">20 July 2025</time></p>
+          <h3><a href="blog/sentinel-attack-range.html">Microsoft Sentinel Attack Range: An Implementation Guide</a></h3>
+          <p>How to deploy and use the Microsoft Sentinel Attack Range to test your security detections against real attack techniques.</p>
+        </li>
+      </ol>
+      <a class="go" href="blog/">All posts, with the earlier ones on Medium <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
+    </div>
+  </section>
+</div>
+
+<section class="band section" id="attack-range" aria-labelledby="range-h">
+  <div class="wrap row">
+    <h2 class="rail-h" id="range-h">Microsoft Sentinel Attack Range</h2>
+    <div class="main feature">
+      <p class="lede">A free, open-source lab that deploys a security testing environment in Azure, so you can test your detections against real attack techniques mapped to MITRE ATT&amp;CK.</p>
+      <ul class="ticks">
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Automated Azure deployment with Terraform</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Pre-built attack scenarios using Atomic Red Team</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Integration with Microsoft Sentinel analytics rules</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Auto-shutdown for VMs and a one-command teardown, to keep testing costs down</span></li>
+      </ul>
+      <div class="actions">
+        <a class="btn" href="https://github.com/oloruntolaallbert/MS-Attack-Range" target="_blank" rel="noopener">View the Attack Range on GitHub <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
+        <a class="go" href="blog/sentinel-attack-range.html">Read the implementation guide <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
+      </div>
+    </div>
+    <figure class="flow full" aria-labelledby="flow-cap">
+      <ol class="flow__steps">
+        <li class="flow__step">
+          <div class="flow__node"><strong>Terraform</strong><span>Automated deploy</span></div>
+          <p class="flow__edge">deploys</p>
+        </li>
+        <li class="flow__step">
+          <div class="flow__node flow__node--group">
+            <strong>Azure Attack Range</strong>
+            <div class="flow__sub"><strong>Victim VMs</strong><span>Windows and Linux</span></div>
+            <div class="flow__sub"><strong>Atomic Red Team</strong><span>Attack techniques</span></div>
+          </div>
+          <p class="flow__edge">telemetry</p>
+        </li>
+        <li class="flow__step">
+          <div class="flow__node"><strong>Log Analytics</strong><span>Workspace</span><span>Security events</span></div>
+          <p class="flow__edge">detections</p>
+        </li>
+        <li class="flow__step">
+          <div class="flow__node flow__node--end"><strong>Microsoft Sentinel</strong><span>Analytics rules</span><span>Alerts and incidents</span><span>Mapped to MITRE ATT&amp;CK</span></div>
+        </li>
+      </ol>
+      <p class="flow__loop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4L5 8l4 4"/><path d="M5 8h9a5 5 0 0 1 0 10H8"/></svg><span>validate: did the attack trigger the detection?</span></p>
+      <figcaption id="flow-cap">How the range works: Terraform deploys victim VMs and Atomic Red Team in Azure, their telemetry lands in a Log Analytics workspace, and Sentinel’s analytics rules raise alerts. You then check each alert against the attack you ran.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<div class="wrap">
+  <section class="row section" id="about" aria-labelledby="about-h">
+    <h2 class="rail-h" id="about-h">About Cybrush</h2>
+    <div class="main about">
+      <p>Cybrush is written by security professionals, among them DevSecOps engineers, senior SOC analysts and security engineers, who remember how hard it was to get started. The aim is to make cybersecurity more accessible, with practical tools and plain guides.</p>
+      <p>Corrections and insights are welcome, by email or on LinkedIn.</p>
+      <dl class="routes">
+        <div><dt>Email</dt><dd><a href="mailto:hello@cy-brush.com">hello@cy-brush.com</a></dd></div>
+        <div><dt>LinkedIn</dt><dd><a href="https://www.linkedin.com/in/albert-oloruntola-335731170" target="_blank" rel="noopener">Albert Oloruntola</a></dd></div>
+        <div><dt>GitHub</dt><dd><a href="https://github.com/oloruntolaallbert" target="_blank" rel="noopener">oloruntolaallbert</a></dd></div>
+        <div><dt>Medium</dt><dd><a href="https://medium.com/@cybrush" target="_blank" rel="noopener">@cybrush</a></dd></div>
+      </dl>
+    </div>
+  </section>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap row">
+    <div class="rail">
+      <a class="brand" href="index.html">Cybrush</a>
+      <p>Making security accessible for everyone.</p>
+      <p>&copy; 2026 Cybrush.</p>
+    </div>
+    <nav class="main" aria-label="Footer">
+      <ul class="foot-links">
+        <li><a href="blog/">All posts</a></li>
+        <li><a href="https://github.com/oloruntolaallbert/MS-Attack-Range" target="_blank" rel="noopener">Attack Range on GitHub</a></li>
+        <li><a href="https://medium.com/@cybrush" target="_blank" rel="noopener">Medium</a></li>
+        <li><a href="https://www.linkedin.com/in/albert-oloruntola-335731170" target="_blank" rel="noopener">LinkedIn</a></li>
+        <li><a href="mailto:hello@cy-brush.com">hello@cy-brush.com</a></li>
+      </ul>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

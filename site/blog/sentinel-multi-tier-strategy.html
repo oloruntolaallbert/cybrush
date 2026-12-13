@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Microsoft Sentinel Multi-Tier Strategy: From Auxiliary Logs to Data Lake Mastery – Cybrush</title>
+<meta name="description" content="A guide to Microsoft Sentinel’s data tiers (Analytics, Data Lake, Auxiliary and Basic), with cost strategies and implementation steps.">
+<meta name="theme-color" content="#F1F4F3">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../fonts/atkinson-hyperlegible-next-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+<meta property="og:site_name" content="Cybrush">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Microsoft Sentinel Multi-Tier Strategy: From Auxiliary Logs to Data Lake Mastery">
+<meta property="og:description" content="A guide to Microsoft Sentinel’s data tiers (Analytics, Data Lake, Auxiliary and Basic), with cost strategies and implementation steps.">
+<!-- og:image is relative until the live domain is decided. Social sites need an absolute
+     https URL here (for example https://DOMAIN/og.png): change it at launch. -->
+<meta property="og:image" content="../og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Cybrush: practical notes on Microsoft Sentinel and Defender XDR, with KQL you can copy.">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the post</a>
+<header class="site-header">
+  <div class="wrap row">
+    <a class="brand rail" href="../index.html">Cybrush</a>
+    <nav class="main" aria-label="Main">
+      <ul class="nav">
+        <li><a href="./" aria-current="true">Posts</a></li>
+        <li><a href="../index.html#attack-range">Attack Range</a></li>
+        <li><a href="../index.html#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<article class="post">
+  <div class="wrap">
+    <header class="row post-head">
+      <p class="rail back"><a href="./"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>All posts</a></p>
+      <div class="main">
+        <h1>Microsoft Sentinel Multi-Tier Strategy: From Auxiliary Logs to Data Lake Mastery</h1>
+        <p class="meta byline">By Albert Oloruntola. Published <time datetime="2025-08-01">1 August 2025</time>. A 12-minute read.</p>
+        
+      </div>
+    </header>
+<section class="row post-section" aria-labelledby="the-reality-check-why-your-sentinel-costs-are-spiraling">
+  <h2 class="rail-h" id="the-reality-check-why-your-sentinel-costs-are-spiraling">The reality check: why your Sentinel costs are spiraling</h2>
+  <div class="main prose">
+<p>Imagine a client spending £45,000 a month on Sentinel, with 90% of it going on data they access maybe twice a year for compliance. Sound familiar? With Microsoft’s Data Lake preview rolling out and auxiliary logs automatically migrating, it’s time to get strategic about data tier management.</p>
+<p>After managing a couple of Sentinel environments and seeing the Data Lake in action, I’m sharing what I’ve discovered about making the most of Microsoft’s evolving data tier strategy.</p>
+  </div>
+</section>
+<section class="row post-section" aria-labelledby="understanding-the-four-tiers">
+  <h2 class="rail-h" id="understanding-the-four-tiers">Understanding the four tiers</h2>
+  <div class="main prose">
+<figure class="shot">
+  <a href="../assets/images/sentinel-tables-overview.webp"><img src="../assets/images/sentinel-tables-overview.webp" width="1568" height="358" alt="The Tables page under Microsoft Sentinel in the Defender portal, with counts for the number of tables, the Analytics tier, the Data lake tier and the XDR default tier." loading="lazy" decoding="async"></a>
+  <figcaption>The Tables page in the Defender portal counts tables by tier. Select the image to open it full size.</figcaption>
+</figure>
+<h3>Analytics tier (the premium option)</h3>
+<p>This is your hot storage: full KQL support, real-time analytics rules, and sub-second query performance. Perfect for:</p>
+<ul>
+  <li>Security events requiring real-time detection</li>
+  <li>Data you query multiple times daily</li>
+  <li>Incident investigation primary sources</li>
+</ul>
+<p><strong>Cost:</strong> Highest tier, but essential for active threat detection.</p>
+<h3>Basic logs (the middle ground)</h3>
+<p>Reduced functionality but significant cost savings. Good for:</p>
+<ul>
+  <li>Verbose logs you might need occasionally</li>
+  <li>Compliance data with infrequent access</li>
+  <li>Backup investigation sources</li>
+</ul>
+<p><strong>Limitations:</strong> 8-day retention, limited KQL functions, no scheduled rules.</p>
+<h3>Auxiliary logs (being deprecated)</h3>
+<p>If you’re using auxiliary logs, pay attention: they’re automatically migrating to Data Lake. This includes:</p>
+<ul>
+  <li><code>StorageBlobLogs</code></li>
+  <li><code>AzureMetrics</code></li>
+  <li><code>ContainerLogV2</code></li>
+</ul>
+<p><strong>Action required:</strong> Review your auxiliary log usage before migration completes.</p>
+<figure class="shot">
+  <a href="../assets/images/auxiliary-logs-migration.webp"><img src="../assets/images/auxiliary-logs-migration.webp" width="1568" height="240" alt="A list of custom tables on the Auxiliary plan, including CommonSecurityAuxLog_CL with 1 year of total retention and FirewallLogsAux_CL with 30 days." loading="lazy" decoding="async"></a>
+  <figcaption>Custom tables on the Auxiliary plan, with their total retention.</figcaption>
+</figure>
+<h3>Data lake (the new frontier)</h3>
+<p>Microsoft’s latest addition offers:</p>
+<ul>
+  <li>12-year retention capability</li>
+  <li>Much lower cost than the Analytics tier</li>
+  <li>Full KQL support through summary rules</li>
+  <li>Integration with Sentinel hunting</li>
+</ul>
+<p class="asof"><span class="asof__mark"><span class="asof__slashes" aria-hidden="true">//</span>As of 1 August 2025,</span> when this post was written. The <a href="sentinel-data-lake.html">23 July 2025 post</a> quotes Microsoft’s announcement as 10-year retention. For the current limit, check the <a href="https://learn.microsoft.com/en-us/azure/sentinel/datalake/sentinel-lake-overview" target="_blank" rel="noopener">Microsoft Sentinel data lake overview</a>.</p>
+  </div>
+</section>
+<section class="row post-section" aria-labelledby="strategic-tier-assignment">
+  <h2 class="rail-h" id="strategic-tier-assignment">Strategic tier assignment</h2>
+  <div class="main prose">
+<p>Here’s my recommended approach for common log types:</p>
+<div class="table-wrap" role="region" aria-label="Recommended tier for common log types">
+  <table class="table table--wide">
+    <thead>
+      <tr><th scope="col">Log type</th><th scope="col">Recommended tier</th><th scope="col">Reasoning</th></tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row"><code>SecurityEvent</code></th><td>Analytics</td><td>Core detection data</td></tr>
+      <tr><th scope="row"><code>SigninLogs</code></th><td>Analytics</td><td>Identity-based attacks</td></tr>
+      <tr><th scope="row"><code>AzureActivity</code></th><td>Basic/Data Lake</td><td>High volume, periodic access</td></tr>
+      <tr><th scope="row"><code>StorageBlobLogs</code></th><td>Data Lake</td><td>Compliance, rare queries</td></tr>
+      <tr><th scope="row"><code>NetworkFlowLogs</code></th><td>Data Lake</td><td>Massive volume, forensics only</td></tr>
+    </tbody>
+  </table>
+</div>
+<p class="scroll-hint">Scroll sideways to see the whole table.</p>
+  </div>
+</section>
+<section class="row post-section" aria-labelledby="implementation-steps">
+  <h2 class="rail-h" id="implementation-steps">Implementation steps</h2>
+  <div class="main prose">
+<h3>Step 1: Audit current usage</h3>
+<div class="code">
+  <div class="code__bar"><span>KQL</span></div>
+  <pre><code><span class="c">// Find your most queried tables</span>
+Usage
+| where TimeGenerated &gt; ago(30d)
+| summarize QueryCount = count(), DataGB = sum(Quantity)/1024 by DataType
+| order by DataGB desc</code></pre>
+</div>
+<h3>Step 2: Identify migration candidates</h3>
+<p>Look for tables with:</p>
+<ul>
+  <li>High ingestion volume but low query frequency</li>
+  <li>Compliance-only retention requirements</li>
+  <li>No active analytics rules</li>
+</ul>
+<h3>Step 3: Configure Data Lake</h3>
+<p>Enable Data Lake through the Sentinel workspace settings and configure your retention policies. Remember:</p>
+<ul>
+  <li>Data Lake supports up to 12 years retention</li>
+  <li>Use summary rules to aggregate data for faster queries</li>
+  <li>Set up lifecycle policies for automatic tiering</li>
+</ul>
+<figure class="shot">
+  <a href="../assets/images/data-lake-tier-management.webp"><img src="../assets/images/data-lake-tier-management.webp" width="1568" height="530" alt="The Manage table pane for CommonSecurityAuxLog_CL, with the Data lake tier selected and retention set to 1 year." loading="lazy" decoding="async"></a>
+  <figcaption>Moving a table to the Data lake tier and setting its retention, in the Manage table pane.</figcaption>
+</figure>
+  </div>
+</section>
+<section class="row post-section" aria-labelledby="cost-savings-example">
+  <h2 class="rail-h" id="cost-savings-example">Cost savings example</h2>
+  <div class="main prose">
+<p>A worked example, using the hypothetical client from the start of this post:</p>
+<ul>
+  <li><strong>Before optimization:</strong> £45,000/month</li>
+  <li><strong>After strategic tiering:</strong> £12,000/month</li>
+  <li><strong>Savings:</strong> 73% reduction</li>
+</ul>
+  </div>
+</section>
+<section class="row post-section" aria-labelledby="whats-next">
+  <h2 class="rail-h" id="whats-next">What’s next?</h2>
+  <div class="main prose">
+<p>I’ve shared what I’ve discovered so far, but there’s definitely more to explore, especially with the VS Code extension and Jupyter notebooks for Data Lake queries.</p>
+<div class="panel">
+  <p><strong>Got your own insights? Found different results?</strong> I’d love to hear about your experience. Reach out at <a href="mailto:hello@cy-brush.com">hello@cy-brush.com</a> or connect with me on <a href="https://www.linkedin.com/in/albert-oloruntola-335731170" target="_blank" rel="noopener">LinkedIn</a>.</p>
+  <p>Let’s figure this out together and share what works.</p>
+</div>
+  </div>
+</section>
+<section class="row post-section" aria-labelledby="resources-and-further-reading">
+  <h2 class="rail-h" id="resources-and-further-reading">Resources and further reading</h2>
+  <div class="main prose">
+<ul>
+  <li><a href="https://learn.microsoft.com/en-us/azure/sentinel/datalake/sentinel-lake-overview" target="_blank" rel="noopener">Microsoft Sentinel Data Lake Overview</a> (official documentation)</li>
+  <li><a href="https://techcommunity.microsoft.com/blog/microsoft-security-blog/introducing-microsoft-sentinel-data-lake/4434280" target="_blank" rel="noopener">Introducing Microsoft Sentinel Data Lake</a> (Microsoft Community Hub announcement)</li>
+  <li><a href="https://learn.microsoft.com/en-us/azure/sentinel/datalake/sentinel-lake-connectors" target="_blank" rel="noopener">Set up Connectors for Data Lake</a> (configuration guide)</li>
+  <li><a href="https://github.com/oloruntolaallbert/MS-Attack-Range" target="_blank" rel="noopener">Cybrush Attack Range</a> (test your detections across tiers)</li>
+  <li><a href="https://medium.com/@cybrush" target="_blank" rel="noopener">Cybrush Medium Publication</a> (more Sentinel insights)</li>
+</ul>
+  </div>
+</section>
+  </div>
+</article>
+<div class="wrap post-end">
+  <section class="row" aria-labelledby="keep-reading">
+    <h2 class="rail-h" id="keep-reading">Keep reading</h2>
+    <div class="main">
+      <ul class="post-nav">
+        <li><a href="sentinel-rule-limits-workaround.html" rel="prev"><span class="post-nav__dir">Newer post, January 2026</span><span class="post-nav__title">Hit the Sentinel Analytics Rule Limit? Here Are Your Options</span></a></li>
+        <li><a href="sentinel-data-lake.html" rel="next"><span class="post-nav__dir">Older post, 23 July 2025</span><span class="post-nav__title">Microsoft Sentinel Data Lake: Why I Can’t Find It (and Why Your Auxiliary Logs Might Disappear)</span></a></li>
+      </ul>
+      <div class="range-note">
+        <p>The Microsoft Sentinel Attack Range is free and open source. Use it to validate your detections against real attack techniques.</p>
+        <a class="btn" href="https://github.com/oloruntolaallbert/MS-Attack-Range" target="_blank" rel="noopener">View the Attack Range on GitHub <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
+      </div>
+    </div>
+  </section>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap row">
+    <div class="rail">
+      <a class="brand" href="../index.html">Cybrush</a>
+      <p>Making security accessible for everyone.</p>
+      <p>&copy; 2026 Cybrush.</p>
+    </div>
+    <nav class="main" aria-label="Footer">
+      <ul class="foot-links">
+        <li><a href="./">All posts</a></li>
+        <li><a href="https://github.com/oloruntolaallbert/MS-Attack-Range" target="_blank" rel="noopener">Attack Range on GitHub</a></li>
+        <li><a href="https://medium.com/@cybrush" target="_blank" rel="noopener">Medium</a></li>
+        <li><a href="https://www.linkedin.com/in/albert-oloruntola-335731170" target="_blank" rel="noopener">LinkedIn</a></li>
+        <li><a href="mailto:hello@cy-brush.com">hello@cy-brush.com</a></li>
+      </ul>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

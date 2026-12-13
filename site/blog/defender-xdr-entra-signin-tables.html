@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AADSignInEventsBeta Is Going Away: Update Your Hunting Queries Before October 19, 2026 – Cybrush</title>
+<meta name="description" content="AADSignInEventsBeta and AADSpnSignInEventsBeta are being replaced by EntraIdSignInEvents and EntraIdSpnSignInEvents on October 19, 2026. Here’s what updates automatically and what you need to fix yourself.">
+<meta name="theme-color" content="#F1F4F3">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../fonts/atkinson-hyperlegible-next-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+<meta property="og:site_name" content="Cybrush">
+<meta property="og:type" content="article">
+<meta property="og:title" content="AADSignInEventsBeta Is Going Away: Update Your Hunting Queries Before October 19, 2026">
+<meta property="og:description" content="AADSignInEventsBeta and AADSpnSignInEventsBeta are being replaced by EntraIdSignInEvents and EntraIdSpnSignInEvents on October 19, 2026. Here’s what updates automatically and what you need to fix yourself.">
+<!-- og:image is relative until the live domain is decided. Social sites need an absolute
+     https URL here (for example https://DOMAIN/og.png): change it at launch. -->
+<meta property="og:image" content="../og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Cybrush: practical notes on Microsoft Sentinel and Defender XDR, with KQL you can copy.">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the post</a>
+<header class="site-header">
+  <div class="wrap row">
+    <a class="brand rail" href="../index.html">Cybrush</a>
+    <nav class="main" aria-label="Main">
+      <ul class="nav">
+        <li><a href="./" aria-current="true">Posts</a></li>
+        <li><a href="../index.html#attack-range">Attack Range</a></li>
+        <li><a href="../index.html#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<article class="post">
+  <div class="wrap">
+    <header class="row post-head">
+      <p class="rail back"><a href="./"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>All posts</a></p>
+      <div class="main">
+        <h1>AADSignIn<wbr>EventsBeta Is Going Away: Update Your Hunting Queries Before October 19, 2026</h1>
+        <p class="meta byline">By Albert Oloruntola. Published <time datetime="2026-08">August 2026</time>. A four-minute read.</p>
+        <p class="asof"><span class="asof__mark"><span class="asof__slashes" aria-hidden="true">//</span>As of December 2026:</span> this post was published in August 2026, before the 19 October 2026 deprecation date, and that date has now passed. If a repo, script or notebook still names <code>AADSignInEventsBeta</code> or <code>AADSpnSignInEventsBeta</code>, the checklist at the end still applies.</p>
+      </div>
+    </header>
+<section class="row post-section" aria-labelledby="whats-changing">
+  <h2 class="rail-h" id="whats-changing">What’s changing</h2>
+  <div class="main prose">
+<p>Microsoft has announced a schema update for Advanced Hunting sign-in data in Defender XDR. The two “Beta” tables that never lost their beta suffix are finally being renamed to match the Entra ID branding:</p>
+<div class="table-wrap" role="region" aria-label="Legacy and new sign-in table names">
+  <table class="table">
+    <thead>
+      <tr><th scope="col">Legacy table (deprecated Oct 19, 2026)</th><th scope="col">New table (available now)</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>AADSignIn<wbr>EventsBeta</code></td><td><code>EntraId<wbr>SignInEvents</code></td></tr>
+      <tr><td><code>AADSpn<wbr>SignIn<wbr>EventsBeta</code></td><td><code>EntraId<wbr>Spn<wbr>SignInEvents</code></td></tr>
+    </tbody>
+  </table>
+</div>
+<p class="scroll-hint">Scroll sideways to see the whole table.</p>
+<p>Both old and new tables coexist until <strong>October 19, 2026</strong>, when the legacy tables are deprecated. The rename also removes the preview status. These tables have powered production detections for years while technically being “beta”, so this is overdue housekeeping as much as it is a rebrand.</p>
+  </div>
+</section>
+<section class="row post-section" aria-labelledby="what-updates-automatically">
+  <h2 class="rail-h" id="what-updates-automatically">What updates automatically</h2>
+  <div class="main prose">
+<p>The good news: anything living <em>inside</em> the Defender portal gets migrated for you.</p>
+<ul>
+  <li><strong>Saved queries</strong> in Advanced Hunting</li>
+  <li><strong>Custom detection rules</strong> in Defender XDR</li>
+</ul>
+<p>If you followed our advice in <a href="sentinel-rule-limits-workaround.html">the analytics rule limit workaround</a> and moved identity detections into XDR custom detections, those rules will be updated automatically. One less thing to worry about.</p>
+  </div>
+</section>
+<section class="row post-section" aria-labelledby="what-you-have-to-fix-yourself">
+  <h2 class="rail-h" id="what-you-have-to-fix-yourself">What you have to fix yourself</h2>
+  <div class="main prose">
+<p>Anything that lives <em>outside</em> the portal is your problem:</p>
+<ul>
+  <li><strong>Detection-as-code repositories:</strong> if your custom detections are deployed from a Git repo, the portal copy gets renamed but your source of truth doesn’t. Your next pipeline run could redeploy the old table name.</li>
+  <li><strong>Scripts and API integrations:</strong> anything calling the Advanced Hunting API with a hardcoded query.</li>
+  <li><strong>Notebooks, runbooks, and documentation:</strong> hunting playbooks your analysts copy-paste from.</li>
+  <li><strong>Community queries:</strong> that KQL you borrowed from a blog post in 2023 still says <code>AADSignInEventsBeta</code>.</li>
+</ul>
+<p>Finding them is the easy part. For repos, a simple grep does it:</p>
+<div class="code">
+  <div class="code__bar"><span>Shell</span></div>
+  <pre><code>grep -rn "AADSignInEventsBeta\|AADSpnSignInEventsBeta" .</code></pre>
+</div>
+  </div>
+</section>
+<section class="row post-section" aria-labelledby="what-about-sentinel">
+  <h2 class="rail-h" id="what-about-sentinel">What about Sentinel?</h2>
+  <div class="main prose">
+<p>If your sign-in detections are built on the <code>SigninLogs</code> and <code>AADServicePrincipalSignInLogs</code> tables from the Entra ID diagnostic settings connector, this change doesn’t touch them. This rename only affects the XDR Advanced Hunting tables. Workspaces onboarded to the unified portal that query the XDR tables from Sentinel-side content should still be checked.</p>
+  </div>
+</section>
+<section class="row post-section" aria-labelledby="validate-now-not-in-october">
+  <h2 class="rail-h" id="validate-now-not-in-october">Validate now, not in October</h2>
+  <div class="main prose">
+<p>The new tables are already live, so you can test the rename before committing to it. A quick sanity check that both tables return the same data:</p>
+<div class="code">
+  <div class="code__bar"><span>KQL</span></div>
+  <pre><code><span class="c">// Compare row counts over the last day</span>
+union
+    (AADSignInEventsBeta | where Timestamp &gt; ago(1d) | summarize LegacyCount = count()),
+    (EntraIdSignInEvents | where Timestamp &gt; ago(1d) | summarize NewCount = count())</code></pre>
+</div>
+<p class="asof"><span class="asof__mark"><span class="asof__slashes" aria-hidden="true">//</span>As of December 2026:</span> this comparison was written for the weeks when both tables existed, before the legacy tables were deprecated on 19 October 2026.</p>
+<p>Then update your external queries table by table, run them side by side for a few days, and retire the legacy names on your own schedule, not Microsoft’s.</p>
+  </div>
+</section>
+<section class="row post-section" aria-labelledby="the-practical-checklist">
+  <h2 class="rail-h" id="the-practical-checklist">The practical checklist</h2>
+  <div class="main prose">
+<ol>
+  <li><strong>Grep your repos</strong> for both legacy table names.</li>
+  <li><strong>Inventory API callers:</strong> Logic Apps, scheduled scripts, third-party tools that run hunting queries.</li>
+  <li><strong>Swap the table names:</strong> the schema is the same, so it really is a rename.</li>
+  <li><strong>Validate side by side</strong> while both tables exist.</li>
+  <li><strong>Spot-check portal content</strong> after the auto-migration. Trust, but verify.</li>
+</ol>
+<div class="panel">
+  <p><strong>Contributions welcome.</strong> If you’ve got additional insights or corrections, feel free to reach out on <a href="https://www.linkedin.com/in/albert-oloruntola-335731170" target="_blank" rel="noopener">LinkedIn</a> or <a href="https://github.com/oloruntolaallbert" target="_blank" rel="noopener">GitHub</a>.</p>
+</div>
+  </div>
+</section>
+<section class="row post-section" aria-labelledby="references">
+  <h2 class="rail-h" id="references">References</h2>
+  <div class="main prose">
+<ul>
+  <li><a href="https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-aadsignineventsbeta-table" target="_blank" rel="noopener">AADSignInEventsBeta table reference</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-schema-tables" target="_blank" rel="noopener">Advanced Hunting schema tables</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/defender-xdr/custom-detection-rules" target="_blank" rel="noopener">Custom detection rules in Microsoft Defender XDR</a></li>
+</ul>
+  </div>
+</section>
+  </div>
+</article>
+<div class="wrap post-end">
+  <section class="row" aria-labelledby="keep-reading">
+    <h2 class="rail-h" id="keep-reading">Keep reading</h2>
+    <div class="main">
+      <ul class="post-nav">
+        <li><a href="mdti-convergence-free-threat-intel.html" rel="next"><span class="post-nav__dir">Older post, August 2026</span><span class="post-nav__title">MDTI Convergence Is Complete: Premium Threat Intelligence, Now Included</span></a></li>
+      </ul>
+      <div class="range-note">
+        <p>The Microsoft Sentinel Attack Range is free and open source. Use it to validate your detections against real attack techniques.</p>
+        <a class="btn" href="https://github.com/oloruntolaallbert/MS-Attack-Range" target="_blank" rel="noopener">View the Attack Range on GitHub <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
+      </div>
+    </div>
+  </section>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap row">
+    <div class="rail">
+      <a class="brand" href="../index.html">Cybrush</a>
+      <p>Making security accessible for everyone.</p>
+      <p>&copy; 2026 Cybrush.</p>
+    </div>
+    <nav class="main" aria-label="Footer">
+      <ul class="foot-links">
+        <li><a href="./">All posts</a></li>
+        <li><a href="https://github.com/oloruntolaallbert/MS-Attack-Range" target="_blank" rel="noopener">Attack Range on GitHub</a></li>
+        <li><a href="https://medium.com/@cybrush" target="_blank" rel="noopener">Medium</a></li>
+        <li><a href="https://www.linkedin.com/in/albert-oloruntola-335731170" target="_blank" rel="noopener">LinkedIn</a></li>
+        <li><a href="mailto:hello@cy-brush.com">hello@cy-brush.com</a></li>
+      </ul>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

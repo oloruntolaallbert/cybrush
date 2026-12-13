@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Microsoft Sentinel Attack Range: An Implementation Guide – Cybrush</title>
+<meta name="description" content="How to deploy and use the Microsoft Sentinel Attack Range to test your security detections against real attack techniques mapped to MITRE ATT&amp;CK.">
+<meta name="theme-color" content="#F1F4F3">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../fonts/atkinson-hyperlegible-next-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+<meta property="og:site_name" content="Cybrush">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Microsoft Sentinel Attack Range: An Implementation Guide">
+<meta property="og:description" content="How to deploy and use the Microsoft Sentinel Attack Range to test your security detections against real attack techniques mapped to MITRE ATT&amp;CK.">
+<!-- og:image is relative until the live domain is decided. Social sites need an absolute
+     https URL here (for example https://DOMAIN/og.png): change it at launch. -->
+<meta property="og:image" content="../og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Cybrush: practical notes on Microsoft Sentinel and Defender XDR, with KQL you can copy.">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the post</a>
+<header class="site-header">
+  <div class="wrap row">
+    <a class="brand rail" href="../index.html">Cybrush</a>
+    <nav class="main" aria-label="Main">
+      <ul class="nav">
+        <li><a href="./" aria-current="true">Posts</a></li>
+        <li><a href="../index.html#attack-range">Attack Range</a></li>
+        <li><a href="../index.html#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<article class="post">
+  <div class="wrap">
+    <header class="row post-head">
+      <p class="rail back"><a href="./"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>All posts</a></p>
+      <div class="main">
+        <h1>Microsoft Sentinel Attack Range: An Implementation Guide</h1>
+        <p class="meta byline">By Albert Oloruntola. Published <time datetime="2025-07-20">20 July 2025</time>. A 15-minute read.</p>
+        
+      </div>
+    </header>
+<section class="row post-section" aria-labelledby="summary">
+  <h2 class="rail-h" id="summary">Summary</h2>
+  <div class="main prose">
+<p>Security teams need to know whether their detections work before a real attack tests them. Controls that have never been tested leave gaps that sophisticated threats can slip through.</p>
+<p>The Microsoft Sentinel Attack Range is an automated framework for simulating real-world attacks in a controlled Azure environment, so security teams can test and improve their detections ahead of time.</p>
+  </div>
+</section>
+<section class="row post-section" aria-labelledby="the-problem-flying-blind-in-cloud-security">
+  <h2 class="rail-h" id="the-problem-flying-blind-in-cloud-security">The problem: flying blind in cloud security</h2>
+  <div class="main prose">
+<p>Microsoft Sentinel is Azure’s cloud-native SIEM. Yet many security teams deploy detection rules without ever testing them against realistic attack scenarios. That leaves a gap between the security posture a team assumes and what its defences can actually catch.</p>
+<p>The IBM Cost of a Data Breach Report puts the average time to detect a breach at 207 days. And many teams only discover that a rule doesn’t work during an actual incident.</p>
+  </div>
+</section>
+<section class="row post-section" aria-labelledby="the-solution-automated-attack-simulation">
+  <h2 class="rail-h" id="the-solution-automated-attack-simulation">The solution: automated attack simulation</h2>
+  <div class="main prose">
+<p>The Microsoft Sentinel Attack Range is an open-source framework that automates the deployment of a complete security testing environment in Azure. It combines:</p>
+<ul>
+  <li><strong>Infrastructure as code:</strong> Terraform modules for reproducible deployments</li>
+  <li><strong>Attack simulation:</strong> Atomic Red Team techniques mapped to MITRE ATT&amp;CK</li>
+  <li><strong>Detection validation:</strong> direct integration with Microsoft Sentinel analytics rules</li>
+  <li><strong>Cost optimization:</strong> auto-shutdown and resource management</li>
+</ul>
+  </div>
+</section>
+<section class="row post-section" aria-labelledby="architecture-overview">
+  <h2 class="rail-h" id="architecture-overview">Architecture overview</h2>
+  <div class="main prose">
+<p>The Attack Range deploys a realistic enterprise environment including:</p>
+<ul>
+  <li>Windows Domain Controller with Active Directory</li>
+  <li>Windows workstations joined to the domain</li>
+  <li>Linux servers for diverse attack scenarios</li>
+  <li>Microsoft Sentinel workspace with pre-configured data connectors</li>
+  <li>Log Analytics workspace for centralized logging</li>
+</ul>
+  </div>
+</section>
+<section class="row post-section" aria-labelledby="getting-started">
+  <h2 class="rail-h" id="getting-started">Getting started</h2>
+  <div class="main prose">
+<h3>Prerequisites</h3>
+<ul>
+  <li>Azure subscription with Contributor access</li>
+  <li>Terraform 1.0+ installed</li>
+  <li>Azure CLI configured</li>
+  <li>Git for cloning the repository</li>
+</ul>
+<h3>Quick deployment</h3>
+<div class="code">
+  <div class="code__bar"><span>Shell</span></div>
+  <pre><code><span class="c"># Clone the repository</span>
+git clone https://github.com/oloruntolaallbert/MS-Attack-Range.git
+cd MS-Attack-Range
+
+<span class="c"># Initialize Terraform</span>
+terraform init
+
+<span class="c"># Configure variables</span>
+cp terraform.tfvars.example terraform.tfvars
+<span class="c"># Edit terraform.tfvars with your settings</span>
+
+<span class="c"># Deploy the environment</span>
+terraform apply</code></pre>
+</div>
+  </div>
+</section>
+<section class="row post-section" aria-labelledby="running-your-first-attack">
+  <h2 class="rail-h" id="running-your-first-attack">Running your first attack</h2>
+  <div class="main prose">
+<p>Once deployed, you can execute attack techniques using Atomic Red Team:</p>
+<div class="code">
+  <div class="code__bar"><span>Shell and PowerShell</span></div>
+  <pre><code><span class="c"># Connect to the attack host</span>
+ssh attackuser@&lt;attack-host-ip&gt;
+
+<span class="c"># List available techniques</span>
+Invoke-AtomicTest -ShowDetailsBrief
+
+<span class="c"># Execute a specific technique (e.g., T1059.001 - PowerShell)</span>
+Invoke-AtomicTest T1059.001</code></pre>
+</div>
+  </div>
+</section>
+<section class="row post-section" aria-labelledby="validating-detections">
+  <h2 class="rail-h" id="validating-detections">Validating detections</h2>
+  <div class="main prose">
+<p>After running attacks, check your Sentinel workspace for alerts:</p>
+<ol>
+  <li>Navigate to Microsoft Sentinel in the Azure portal</li>
+  <li>Go to Incidents to see triggered alerts</li>
+  <li>Review the timeline and entities involved</li>
+  <li>Tune your analytics rules based on findings</li>
+</ol>
+  </div>
+</section>
+<section class="row post-section" aria-labelledby="best-practices">
+  <h2 class="rail-h" id="best-practices">Best practices</h2>
+  <div class="main prose">
+<ul>
+  <li><strong>Start small:</strong> begin with a few techniques and expand gradually</li>
+  <li><strong>Document everything:</strong> keep records of what you test and results</li>
+  <li><strong>Iterate:</strong> use findings to improve detection rules continuously</li>
+  <li><strong>Clean up:</strong> destroy environments when not in use to control costs</li>
+</ul>
+  </div>
+</section>
+<section class="row post-section" aria-labelledby="cost-management">
+  <h2 class="rail-h" id="cost-management">Cost management</h2>
+  <div class="main prose">
+<p>The Attack Range includes several cost optimization features:</p>
+<ul>
+  <li>Auto-shutdown schedules for VMs</li>
+  <li>Right-sized VM SKUs for testing workloads</li>
+  <li>Easy teardown with <code>terraform destroy</code></li>
+</ul>
+<p>What you pay depends on how long the range runs, so destroy it when you’re not testing.</p>
+  </div>
+</section>
+<section class="row post-section" aria-labelledby="conclusion">
+  <h2 class="rail-h" id="conclusion">Conclusion</h2>
+  <div class="main prose">
+<p>The Attack Range turns detection testing into a routine you can repeat: deploy, run a technique, check what fired, tune the rule, then tear it all down. That moves a team from finding gaps during incidents to finding them in a lab.</p>
+<p>The framework is open source, so it can keep improving through community contributions.</p>
+<div class="panel">
+  <h3>About the author</h3>
+  <p>Albert Oloruntola is a security engineer. Through Cybrush he builds tools and writes guides that make security operations easier to learn, for newcomers and experienced professionals alike. The Microsoft Sentinel Attack Range is part of that work: security testing that anyone can run.</p>
+  <p><a href="https://github.com/oloruntolaallbert/MS-Attack-Range" target="_blank" rel="noopener">Try the Attack Range on GitHub</a>, or <a href="https://www.linkedin.com/in/albert-oloruntola-335731170" target="_blank" rel="noopener">connect on LinkedIn</a>.</p>
+</div>
+  </div>
+</section>
+  </div>
+</article>
+<div class="wrap post-end">
+  <section class="row" aria-labelledby="keep-reading">
+    <h2 class="rail-h" id="keep-reading">Keep reading</h2>
+    <div class="main">
+      <ul class="post-nav">
+        <li><a href="sentinel-data-lake.html" rel="prev"><span class="post-nav__dir">Newer post, 23 July 2025</span><span class="post-nav__title">Microsoft Sentinel Data Lake: Why I Can’t Find It (and Why Your Auxiliary Logs Might Disappear)</span></a></li>
+      </ul>
+      <div class="range-note">
+        <p>Deploy the Attack Range and see what your security tools are really catching.</p>
+        <a class="btn" href="https://github.com/oloruntolaallbert/MS-Attack-Range" target="_blank" rel="noopener">View the Attack Range on GitHub <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
+      </div>
+    </div>
+  </section>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap row">
+    <div class="rail">
+      <a class="brand" href="../index.html">Cybrush</a>
+      <p>Making security accessible for everyone.</p>
+      <p>&copy; 2026 Cybrush.</p>
+    </div>
+    <nav class="main" aria-label="Footer">
+      <ul class="foot-links">
+        <li><a href="./">All posts</a></li>
+        <li><a href="https://github.com/oloruntolaallbert/MS-Attack-Range" target="_blank" rel="noopener">Attack Range on GitHub</a></li>
+        <li><a href="https://medium.com/@cybrush" target="_blank" rel="noopener">Medium</a></li>
+        <li><a href="https://www.linkedin.com/in/albert-oloruntola-335731170" target="_blank" rel="noopener">LinkedIn</a></li>
+        <li><a href="mailto:hello@cy-brush.com">hello@cy-brush.com</a></li>
+      </ul>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

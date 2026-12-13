@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cybrush share image (1200x630)</title>
+<!-- Source for site/og.png. Kept outside site/ so it never deploys.
+     Render with the npx playwright screenshot command in README.md ("Share image"). -->
+<style>
+  @font-face { font-family: "Atkinson Hyperlegible Next"; src: url("../../site/fonts/atkinson-hyperlegible-next-latin.woff2") format("woff2"); font-weight: 200 800; }
+  @font-face { font-family: "Atkinson Hyperlegible Mono"; src: url("../../site/fonts/atkinson-hyperlegible-mono-latin.woff2") format("woff2"); font-weight: 200 800; }
+  :root {
+    --bg: #F1F4F3; --text: #0D1C1F; --text-muted: #45575A; --accent: #006A70;
+    --console: #0E2226; --console-raised: #1A3236; --console-text: #DDE9E6; --console-muted: #9AB2AF;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1200px; height: 630px; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Atkinson Hyperlegible Next", sans-serif;
+    padding: 64px;
+    display: grid;
+    grid-template-columns: 1fr 470px;
+    grid-template-rows: auto 1fr auto;
+    column-gap: 48px;
+  }
+  .brand { grid-column: 1 / -1; font-size: 32px; font-weight: 700; letter-spacing: -0.01em; }
+  h1 {
+    grid-column: 1; align-self: center;
+    font-size: 56px; line-height: 1.05; font-weight: 700; letter-spacing: -0.02em;
+  }
+  .console {
+    grid-column: 2; grid-row: 2 / 4; align-self: end;
+    border-radius: 12px; background: var(--console); color: var(--console-text); overflow: hidden;
+    font-family: "Atkinson Hyperlegible Mono", monospace;
+  }
+  .bar { background: var(--console-raised); color: var(--console-muted); font-size: 18px; padding: 12px 20px; }
+  pre { font-family: inherit; font-size: 19px; line-height: 1.6; padding: 20px; white-space: pre-wrap; }
+  .c { color: var(--console-muted); }
+  .note { grid-column: 1; font-size: 24px; line-height: 1.35; color: var(--text-muted); max-width: 26ch; }
+  .note b { font-family: "Atkinson Hyperlegible Mono", monospace; color: var(--accent); font-weight: 700; }
+</style>
+</head>
+<body>
+  <p class="brand">Cybrush</p>
+  <h1>Practical notes on Microsoft Sentinel and Defender XDR.</h1>
+  <div class="console">
+    <p class="bar">KQL</p>
+<pre><span class="c">// What is threat intel ingestion
+// costing you?</span>
+Usage
+| where TimeGenerated &gt; ago(30d)
+| where DataType ==
+    "ThreatIntelligenceIndicator"
+| summarize IngestedGB =
+    sum(Quantity) / 1024</pre>
+  </div>
+  <p class="note"><b>//</b> Dated guides, KQL you can copy, and a free, open-source attack range.</p>
+</body>
+</html>

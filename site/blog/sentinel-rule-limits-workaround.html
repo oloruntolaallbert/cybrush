@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hit the Sentinel Analytics Rule Limit? Here Are Your Options – Cybrush</title>
+<meta name="description" content="Hit the 512 Sentinel analytics rule limit? If you’re in the unified Defender portal, custom detections offer a practical workaround without paying for a dedicated cluster.">
+<meta name="theme-color" content="#F1F4F3">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../fonts/atkinson-hyperlegible-next-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+<meta property="og:site_name" content="Cybrush">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Hit the Sentinel Analytics Rule Limit? Here Are Your Options">
+<meta property="og:description" content="Hit the 512 Sentinel analytics rule limit? If you’re in the unified Defender portal, custom detections offer a practical workaround without paying for a dedicated cluster.">
+<!-- og:image is relative until the live domain is decided. Social sites need an absolute
+     https URL here (for example https://DOMAIN/og.png): change it at launch. -->
+<meta property="og:image" content="../og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Cybrush: practical notes on Microsoft Sentinel and Defender XDR, with KQL you can copy.">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the post</a>
+<header class="site-header">
+  <div class="wrap row">
+    <a class="brand rail" href="../index.html">Cybrush</a>
+    <nav class="main" aria-label="Main">
+      <ul class="nav">
+        <li><a href="./" aria-current="true">Posts</a></li>
+        <li><a href="../index.html#attack-range">Attack Range</a></li>
+        <li><a href="../index.html#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<article class="post">
+  <div class="wrap">
+    <header class="row post-head">
+      <p class="rail back"><a href="./"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>All posts</a></p>
+      <div class="main">
+        <h1>Hit the Sentinel Analytics Rule Limit? Here Are Your Options</h1>
+        <p class="meta byline">By Albert Oloruntola. Published <time datetime="2026-01">January 2026</time>. A five-minute read.</p>
+        
+      </div>
+    </header>
+<section class="row post-section" aria-labelledby="the-problem">
+  <h2 class="rail-h" id="the-problem">The problem</h2>
+  <div class="main prose">
+<p>If you’ve built out comprehensive detection coverage in Microsoft Sentinel, you might have hit an unexpected roadblock: the <strong>512 enabled analytics rule limit</strong>.</p>
+<p>This isn’t just a problem for large enterprises. Any organisation that’s taken detection engineering seriously can run into this ceiling:</p>
+<ul>
+  <li>MITRE ATT&amp;CK coverage alone runs to hundreds of techniques and sub-techniques</li>
+  <li>Multiple data sources each requiring custom detection logic</li>
+  <li>Compliance requirements mandating specific detections</li>
+  <li>Rules accumulated over time as new threats emerge</li>
+</ul>
+<p>The official limit according to <a href="https://learn.microsoft.com/en-us/azure/sentinel/sentinel-service-limits" target="_blank" rel="noopener">Microsoft’s documentation</a>:</p>
+<div class="table-wrap" role="region" aria-label="Analytics rule limits by workspace type">
+  <table class="table">
+    <thead>
+      <tr><th scope="col">Workspace type</th><th scope="col">Enabled rules</th><th scope="col">Total (incl. disabled)</th></tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">Standard workspace</th><td class="num">512</td><td class="num">1024</td></tr>
+      <tr><th scope="row">Dedicated cluster</th><td class="num">1024</td><td class="num">2048</td></tr>
+    </tbody>
+  </table>
+</div>
+<p class="scroll-hint">Scroll sideways to see the whole table.</p>
+<p>The dedicated cluster option requires a support ticket and comes with additional cost: not ideal if you just need a few more rules.</p>
+  </div>
+</section>
+<section class="row post-section" aria-labelledby="the-workaround-defender-xdr-custom-detections">
+  <h2 class="rail-h" id="the-workaround-defender-xdr-custom-detections">The workaround: Defender XDR custom detections</h2>
+  <div class="main prose">
+<p>If your organisation is already using the <strong>unified Microsoft Defender portal</strong>, there’s another option: <a href="https://learn.microsoft.com/en-us/defender-xdr/custom-detection-rules" target="_blank" rel="noopener">Defender XDR custom detections</a>.</p>
+<p>The key difference? <strong>No documented hard limit on the number of rules.</strong></p>
+<p>Custom detections use the same KQL you’re already writing for Sentinel, but they run against XDR tables in Advanced Hunting. If you’re hitting the Sentinel ceiling, you can offload detections for endpoint, email, and identity data to custom detections instead.</p>
+  </div>
+</section>
+<section class="row post-section" aria-labelledby="what-custom-detections-can-cover">
+  <h2 class="rail-h" id="what-custom-detections-can-cover">What custom detections can cover</h2>
+  <div class="main prose">
+<p>Custom detections work with XDR telemetry:</p>
+<ul>
+  <li><strong>Endpoint:</strong> <code>DeviceEvents</code>, <code>DeviceProcessEvents</code>, <code>DeviceNetworkEvents</code>, <code>DeviceFileEvents</code>, <code>DeviceRegistryEvents</code>, <code>DeviceLogonEvents</code></li>
+  <li><strong>Email:</strong> <code>EmailEvents</code>, <code>EmailAttachmentInfo</code>, <code>EmailUrlInfo</code>, <code>EmailPostDeliveryEvents</code></li>
+  <li><strong>Identity:</strong> <code>IdentityLogonEvents</code>, <code>IdentityQueryEvents</code>, <code>IdentityDirectoryEvents</code></li>
+  <li><strong>Cloud apps:</strong> <code>CloudAppEvents</code></li>
+</ul>
+<p>If you’ve onboarded Sentinel to the unified portal, custom detections can also query Sentinel tables. Note that for XDR data, frequency options are fixed (hourly, 3hr, 12hr, 24hr, or NRT). A custom frequency (5 minutes to 14 days) is only available when the rule is based <strong>only</strong> on Sentinel data.</p>
+  </div>
+</section>
+<section class="row post-section" aria-labelledby="what-to-keep-in-sentinel">
+  <h2 class="rail-h" id="what-to-keep-in-sentinel">What to keep in Sentinel</h2>
+  <div class="main prose">
+<p>Custom detections won’t help with everything. Keep your Sentinel analytics rules for:</p>
+<ul>
+  <li>Third-party data sources (firewalls, proxies, SaaS apps)</li>
+  <li>Syslog and custom log tables</li>
+  <li>Cross-source correlation that spans beyond XDR data</li>
+  <li>Detections that need to trigger Sentinel-specific playbooks</li>
+</ul>
+  </div>
+</section>
+<section class="row post-section" aria-labelledby="quick-comparison">
+  <h2 class="rail-h" id="quick-comparison">Quick comparison</h2>
+  <div class="main prose">
+<div class="table-wrap" role="region" aria-label="Sentinel analytics rules compared with XDR custom detections">
+  <table class="table table--wide">
+    <thead>
+      <tr><th scope="col">Aspect</th><th scope="col">Sentinel analytics</th><th scope="col">XDR custom detections</th></tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">Rule limit</th><td>512 enabled / 1024 total</td><td>No documented limit</td></tr>
+      <tr><th scope="row">NRT rules</th><td>50 enabled / 100 total</td><td>Continuous (NRT) available</td></tr>
+      <tr><th scope="row">Data sources</th><td>Any Log Analytics table</td><td>XDR tables + Sentinel (if onboarded)</td></tr>
+      <tr><th scope="row">Response actions</th><td>Playbooks via automation</td><td>Native device/file/user/email actions</td></tr>
+      <tr><th scope="row">Alerts per run</th><td class="num">150</td><td class="num">150</td></tr>
+    </tbody>
+  </table>
+</div>
+<p class="scroll-hint">Scroll sideways to see the whole table.</p>
+  </div>
+</section>
+<section class="row post-section" aria-labelledby="the-practical-approach">
+  <h2 class="rail-h" id="the-practical-approach">The practical approach</h2>
+  <div class="main prose">
+<p>This isn’t about migrating away from Sentinel or replacing your analytics rules. It’s about using the right tool for the right data when you’ve hit the ceiling.</p>
+<ol>
+  <li><strong>Audit your current rules:</strong> identify which ones are based purely on XDR data (endpoint, email, identity).</li>
+  <li><strong>Prioritise candidates:</strong> rules that don’t need cross-source correlation or Sentinel playbooks are good candidates.</li>
+  <li><strong>Recreate in custom detections:</strong> the KQL is largely the same, just ensure you’re returning the required columns (<code>Timestamp</code>, <code>ReportId</code>, <code>DeviceId</code>, etc.).</li>
+  <li><strong>Disable the Sentinel version:</strong> free up your rule count for detections that actually need Sentinel.</li>
+</ol>
+  </div>
+</section>
+<section class="row post-section" aria-labelledby="what-about-the-limit-increase">
+  <h2 class="rail-h" id="what-about-the-limit-increase">What about the limit increase?</h2>
+  <div class="main prose">
+<p>There’s been talk of Microsoft increasing the default analytics rule limit from 512 to 1024. I’ve heard conflicting information. Some say it’s coming; others say there are no current plans and custom detections are the recommended path forward.</p>
+<p>Until there’s official confirmation on the roadmap, custom detections remain the practical workaround for organisations already in the unified portal.</p>
+<p class="asof"><span class="asof__mark"><span class="asof__slashes" aria-hidden="true">//</span>As of January 2026,</span> when this post was written. For the current figures, check <a href="https://learn.microsoft.com/en-us/azure/sentinel/sentinel-service-limits" target="_blank" rel="noopener">Microsoft Sentinel service limits</a>.</p>
+<div class="panel">
+  <p><strong>Contributions welcome.</strong> If you’ve got additional insights or corrections, feel free to reach out on <a href="https://www.linkedin.com/in/albert-oloruntola-335731170" target="_blank" rel="noopener">LinkedIn</a> or <a href="https://github.com/oloruntolaallbert" target="_blank" rel="noopener">GitHub</a>.</p>
+</div>
+  </div>
+</section>
+<section class="row post-section" aria-labelledby="references">
+  <h2 class="rail-h" id="references">References</h2>
+  <div class="main prose">
+<ul>
+  <li><a href="https://learn.microsoft.com/en-us/azure/sentinel/sentinel-service-limits" target="_blank" rel="noopener">Microsoft Sentinel Service Limits</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/defender-xdr/custom-detection-rules" target="_blank" rel="noopener">Create Custom Detection Rules in Microsoft Defender XDR</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/defender-xdr/custom-detections-overview" target="_blank" rel="noopener">Custom Detections Overview</a></li>
+</ul>
+  </div>
+</section>
+  </div>
+</article>
+<div class="wrap post-end">
+  <section class="row" aria-labelledby="keep-reading">
+    <h2 class="rail-h" id="keep-reading">Keep reading</h2>
+    <div class="main">
+      <ul class="post-nav">
+        <li><a href="mdti-convergence-free-threat-intel.html" rel="prev"><span class="post-nav__dir">Newer post, August 2026</span><span class="post-nav__title">MDTI Convergence Is Complete: Premium Threat Intelligence, Now Included</span></a></li>
+        <li><a href="sentinel-multi-tier-strategy.html" rel="next"><span class="post-nav__dir">Older post, 1 August 2025</span><span class="post-nav__title">Microsoft Sentinel Multi-Tier Strategy: From Auxiliary Logs to Data Lake Mastery</span></a></li>
+      </ul>
+      <div class="range-note">
+        <p>The Microsoft Sentinel Attack Range is free and open source. Use it to validate your detections against real attack techniques.</p>
+        <a class="btn" href="https://github.com/oloruntolaallbert/MS-Attack-Range" target="_blank" rel="noopener">View the Attack Range on GitHub <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
+      </div>
+    </div>
+  </section>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap row">
+    <div class="rail">
+      <a class="brand" href="../index.html">Cybrush</a>
+      <p>Making security accessible for everyone.</p>
+      <p>&copy; 2026 Cybrush.</p>
+    </div>
+    <nav class="main" aria-label="Footer">
+      <ul class="foot-links">
+        <li><a href="./">All posts</a></li>
+        <li><a href="https://github.com/oloruntolaallbert/MS-Attack-Range" target="_blank" rel="noopener">Attack Range on GitHub</a></li>
+        <li><a href="https://medium.com/@cybrush" target="_blank" rel="noopener">Medium</a></li>
+        <li><a href="https://www.linkedin.com/in/albert-oloruntola-335731170" target="_blank" rel="noopener">LinkedIn</a></li>
+        <li><a href="mailto:hello@cy-brush.com">hello@cy-brush.com</a></li>
+      </ul>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
